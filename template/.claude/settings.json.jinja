@@ -56,16 +56,20 @@
       }
     ]
   },
-{%- set plugins = [] %}
+  "extraKnownMarketplaces": {
+    "personal": {
+      "source": {
+        "source": "github",
+        "repo": "gnantel/claude-plugins"
+      }
+    }
+  },
+{%- set plugins = ['coding-standards@personal'] %}
 {%- if spring_boot %}{% set _ = plugins.append('spring-boot@personal') %}{% endif %}
 {%- if project_kind == 'service' %}{% set _ = plugins.append('operational-readiness@personal') %}{% endif %}
-{%- if plugins %}
   "enabledPlugins": {
 {%- for plugin in plugins %}
     "{{ plugin }}": true{{ "," if not loop.last }}
 {%- endfor %}
   }
-{%- else %}
-  "enabledPlugins": {}
-{%- endif %}
 }
