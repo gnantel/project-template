@@ -106,9 +106,10 @@
         <version>3.11.0</version>
         <configuration>
           <java>
-            <palantirJavaFormat>
-              <version>{{ palantir_java_format_version }}</version>
-            </palantirJavaFormat>
+            <eclipse>
+              <version>4.37</version>
+              <file>${maven.multiModuleProjectDirectory}/java-format/eclipse-jdt.prefs</file>
+            </eclipse>
           </java>
         </configuration>
       </plugin>

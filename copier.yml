@@ -155,11 +155,6 @@ java_artifact_id:
   default: >-
     {{ project_name | lower | regex_replace('[^a-z0-9]+', '-') | trim('-') or 'project' }}
 
-palantir_java_format_version:
-  type: str
-  when: false
-  default: "2.103.0"
-
 java_package_path:
   type: str
   when: false

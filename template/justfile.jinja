@@ -69,7 +69,7 @@ fmt:
     count=$#; \
     for file in "$@"; do case "$file" in *.java) set -- "$@" "$file" ;; esac; done; \
     shift "$count"; \
-    [ "$#" -eq 0 ] || scripts/format-java.sh "$@"
+    [ "$#" -eq 0 ] || java-format/format-java.sh "$@"
 
 lint:
     ast-grep scan
