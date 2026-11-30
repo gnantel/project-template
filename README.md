@@ -39,8 +39,8 @@ them; the recipe ignores file types the language does not format. Before each pu
 test) must pass. After cloning a project, run `mise install && mise exec -- lefthook install`.
 
 Each variant's `fmt-files` uses its own formatter: ruff (Python), Biome (TypeScript), `rustfmt` (Rust) and
-`scripts/format-java.sh`, the native palantir-java-format binary downloaded once into your cache (Linux and
-macOS arm64), because Maven starts slowly (Java).
+Spotless with Eclipse JDT (Java). Java's `java-format/format-java.sh` runs Spotless on just the given files, so
+they format exactly as `just fmt` does, using the profile in `java-format/eclipse-jdt.prefs`.
 
 The project's `.mise.toml` provides `just`, lefthook and the language's tools, so generating a project needs
 [mise](https://mise.jdx.dev).
