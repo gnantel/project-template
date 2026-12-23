@@ -116,7 +116,8 @@ and tests together and exposes a small surface.
 {%- if spring_boot %}
 - Each feature package has one `<Concept>Configuration` wiring its plain beans with `@Bean`,
   a `*Settings` record and the `<concept>.defaults.yaml` beside it. Constructor injection only.
-  `application.yaml` imports the defaults until the `@YamlPropertySource` annotation exists.
+  The feature's `@Configuration` loads the defaults with `@YamlPropertySource`;
+  `application.yaml` and environment variables override them.
 {%- endif %}
 {%- else -%}
 - TODO: describe the feature layout

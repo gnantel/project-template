@@ -1,0 +1,19 @@
+package {{ java_package }}.greetings;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+
+/** Checks that configured values take precedence over the defaults file. */
+@SpringBootTest(classes = GreetingConfiguration.class, properties = "greeting.salutation=Howdy")
+class GreetingOverrideTest {
+    @Autowired
+    Greeter greeter;
+
+    @Test
+    void configuredSalutationOverridesTheDefault() {
+        assertEquals("Howdy, Ada!", greeter.greet("Ada"));
+    }
+}

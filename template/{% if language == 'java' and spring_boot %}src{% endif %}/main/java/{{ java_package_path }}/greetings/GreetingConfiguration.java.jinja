@@ -1,5 +1,6 @@
 package {{ java_package }}.greetings;
 
+import com.gerardnantel.toolkit.spring.yaml.YamlPropertySource;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -7,6 +8,7 @@ import org.springframework.context.annotation.Configuration;
 /** Wires the greetings beans. */
 @Configuration
 @EnableConfigurationProperties(GreetingSettings.class)
+@YamlPropertySource("classpath:{{ java_package_path }}/greetings/greeting.defaults.yaml")
 class GreetingConfiguration {
     private final GreetingSettings settings;
 
