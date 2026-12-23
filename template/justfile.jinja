@@ -61,8 +61,9 @@ lint:
 test:
     pnpm exec vitest run
 {%- elif language == 'java' -%}
+{% set maven_command = 'mvn -B -q' ~ (' -f ' ~ java_parent_directory if java_layout == 'multi-module' else '') -%}
 fmt:
-    mvn -B -q spotless:apply
+    {{ maven_command }} spotless:apply
 
 [positional-arguments]
 @fmt-files *files:
@@ -73,15 +74,15 @@ fmt:
 
 lint:
     ast-grep scan
-    mvn -B -q spotless:check test-compile
+    {{ maven_command }} spotless:check test-compile
 
 test:
-    mvn -B -q test
+    {{ maven_command }} test
 
 # Unlike the shared `check: lint test`, one Maven run avoids paying Maven's startup twice.
 check:
     ast-grep scan
-    mvn -B -q spotless:check test
+    {{ maven_command }} spotless:check test
 {%- if spring_boot and project_kind != 'library' %}
 
 dev:

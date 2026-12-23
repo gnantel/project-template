@@ -4,7 +4,7 @@
 set -euo pipefail
 
 project_root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
-pom="$project_root/pom.xml"
+pom="$project_root/{{ java_pom_path_prefix }}pom.xml"
 
 main() {
   [ "$#" -gt 0 ] || exit 0
