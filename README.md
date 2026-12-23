@@ -10,7 +10,7 @@ uvx copier copy --trust gh:gnantel/project-template my-project
 
 The `--trust` flag is needed because the template runs a task (the initial git commit). Copier asks for the project name, description, language (`python`, `typescript`,
 `rust`, `java`), project kind (`library`, `application`, `service`) and, for Java,
-whether to use Spring Boot, the layout (`single`, or `multi-module` without Spring Boot) and the Maven group id. To skip the questions, pass answers with `--data`:
+whether to use Spring Boot, the layout (`single`, or `multi-module`, which the template does not support with Spring Boot yet) and the Maven group id. To skip the questions, pass answers with `--data`:
 
 ```sh
 uvx copier copy --trust --defaults \
@@ -52,8 +52,8 @@ Generated projects include `.claude/settings.json`: a permission allowlist for t
 ## Java multi-module layout
 
 With `java_layout=multi-module`, the project gets `<prefix>-parent/pom.xml` (packaging `pom`); add modules as
-sibling directories. `<prefix>` is the `java_parent_prefix` answer, by default the artifact id. Spring Boot projects
-are always single-module.
+sibling directories. `<prefix>` is the `java_parent_prefix` answer, by default the artifact id. The template does not support
+multi-module with Spring Boot yet.
 
 ## Optional CI
 
