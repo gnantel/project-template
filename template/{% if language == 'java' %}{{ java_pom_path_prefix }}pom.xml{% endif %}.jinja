@@ -1,4 +1,6 @@
 {% set multi_module = java_layout == 'multi-module' -%}
+{% set delegates_to_module = multi_module and spring_boot -%}
+{% set runs_application = spring_boot and project_kind != 'library' -%}
 <?xml version="1.0" encoding="UTF-8"?>
 <project xmlns="http://maven.apache.org/POM/4.0.0"
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
@@ -35,7 +37,16 @@
     <java.version>21</java.version>
     <maven.compiler.release>21</maven.compiler.release>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+{%- if delegates_to_module and runs_application %}
+    <spring-boot.run.skip>true</spring-boot.run.skip>
+{%- endif %}
   </properties>
+{%- if delegates_to_module %}
+
+  <modules>
+    <module>../{{ java_module_name }}</module>
+  </modules>
+{%- endif %}
 {%- if java_parent_pom == 'none' %}
 
   <dependencyManagement>
@@ -50,6 +61,9 @@
     </dependencies>
   </dependencyManagement>
 {%- endif %}
+
+{%- if delegates_to_module %}
+{%- else %}
 
   <dependencies>
 {%- if spring_boot %}
@@ -75,6 +89,7 @@
     </dependency>
 {%- endif %}
   </dependencies>
+{%- endif %}
 
   <build>
 {%- if spring_boot %}
@@ -156,7 +171,7 @@
           </execution>
         </executions>
       </plugin>
-{%- if spring_boot and project_kind != 'library' %}
+{%- if runs_application and not delegates_to_module %}
       <plugin>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-maven-plugin</artifactId>

@@ -10,7 +10,7 @@ uvx copier copy --trust gh:gnantel/project-template my-project
 
 The `--trust` flag is needed because the template runs a task (the initial git commit). Copier asks for the project name, description, language (`python`, `typescript`,
 `rust`, `java`), project kind (`library`, `application`, `service`) and, for Java,
-whether to use Spring Boot, the layout (`single`, or `multi-module`, which the template does not support with Spring Boot yet) and the Maven group id. To skip the questions, pass answers with `--data`:
+whether to use Spring Boot, the layout (`single` or `multi-module`) and the Maven group id. To skip the questions, pass answers with `--data`:
 
 ```sh
 uvx copier copy --trust --defaults \
@@ -59,8 +59,16 @@ application's choice. With `java_layout=multi-module`, `<prefix>-parent` inherit
 ## Java multi-module layout
 
 With `java_layout=multi-module`, the project gets `<prefix>-parent/pom.xml` (packaging `pom`); add modules as
-sibling directories. `<prefix>` is the `java_parent_prefix` answer, by default the artifact id. The template does not support
-multi-module with Spring Boot yet.
+sibling directories. `<prefix>` is the `java_parent_prefix` answer, by default the artifact id.
+
+With Spring Boot, the project also gets a first module beside the parent, `<prefix>-app` for an application or
+service and `<prefix>-core` for a library, with the sample sources and tests. The parent lists it in `<modules>`
+and holds all the shared build configuration, including packaging the `<concept>.defaults.yaml` files, so every
+module you add inherits it. The module's POM holds its dependencies and, for an application or service, the Spring
+Boot plugin. The inheritance chain is `spring-boot-starter-parent`, then `toolkit-app-parent` (applications and
+services only), then `<prefix>-parent`, then the modules. Without Spring Boot, no module is generated.
+
+`just dev` runs the application module from the repository root.
 
 ## Optional CI
 

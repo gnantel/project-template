@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <parent>
+    <groupId>{{ java_group_id }}</groupId>
+    <artifactId>{{ java_parent_directory }}</artifactId>
+    <version>0.1.0-SNAPSHOT</version>
+    <relativePath>../{{ java_parent_directory }}</relativePath>
+  </parent>
+
+  <artifactId>{{ java_module_name }}</artifactId>
+  <name>{{ project_name | e }} {{ java_module_suffix }}</name>
+{%- if project_kind != 'library' %}
+
+  <properties>
+    <spring-boot.run.skip>false</spring-boot.run.skip>
+  </properties>
+{%- endif %}
+
+  <dependencies>
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>com.gerardnantel</groupId>
+      <artifactId>toolkit-spring</artifactId>
+      <version>0.1.0</version>
+    </dependency>
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-test</artifactId>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+{%- if project_kind != 'library' %}
+
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-maven-plugin</artifactId>
+      </plugin>
+    </plugins>
+  </build>
+{%- endif %}
+</project>

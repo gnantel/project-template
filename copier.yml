@@ -49,10 +49,6 @@ java_layout:
     - multi-module
   default: single
   when: "{{ language == 'java' }}"
-  validator: >-
-    {% if java_layout == 'multi-module' and spring_boot -%}
-    Multi-module is not available with Spring Boot
-    {%- endif %}
 
 java_keywords:
   type: yaml
@@ -205,3 +201,23 @@ java_parent_pom:
     {%- else -%}
     none
     {%- endif %}
+
+java_module_suffix:
+  type: str
+  help: core for a library, app for an application or service
+  when: false
+  default: "{% if project_kind == 'library' %}core{% else %}app{% endif %}"
+
+java_module_name:
+  type: str
+  help: The first module of a multi-module Spring Boot project, beside the parent POM
+  when: false
+  default: >-
+    {{ java_parent_prefix }}-{{ java_module_suffix }}
+
+java_source_root:
+  type: str
+  help: Where the sample sources go, src or <module>/src
+  when: false
+  default: >-
+    {% if java_layout == 'multi-module' and spring_boot %}{{ java_module_name }}/{% endif %}src
