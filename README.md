@@ -10,7 +10,7 @@ uvx copier copy --trust gh:gnantel/project-template my-project
 
 The `--trust` flag is needed because the template runs a task (the initial git commit). Copier asks for the project name, description, language (`python`, `typescript`,
 `rust`, `java`), project kind (`library`, `application`, `service`) and, for Java,
-whether to use Spring Boot and the Maven group id. To skip the questions, pass answers with `--data`:
+whether to use Spring Boot, the layout (`single`, or `multi-module`, which the template does not support with Spring Boot yet) and the Maven group id. To skip the questions, pass answers with `--data`:
 
 ```sh
 uvx copier copy --trust --defaults \
@@ -48,6 +48,12 @@ The project's `.mise.toml` provides `just`, lefthook and the language's tools, s
 ## Claude Code setup
 
 Generated projects include `.claude/settings.json`: a permission allowlist for the project's tooling and read-only git, a hook that formats each file Claude edits (`just fmt-files`) and a hook that runs `just lint` before Claude finishes a turn, both through `mise exec --` like the git hooks. Every project enables `coding-standards@personal`. Services also enable `operational-readiness@personal` and get a `.claude/operational.md` stub; Spring Boot projects enable `spring-boot@personal`. The hooks need `jq`. A `CLAUDE.md` skeleton lists the commands and layout. The settings declare the `personal` marketplace these plugins come from (GitHub `gnantel/claude-plugins`), and Claude Code registers it once you trust the project folder. Enabling a plugin doesn't install it: if it isn't on your machine yet, run `claude plugin install <name>@personal --scope project` from the project.
+
+## Java multi-module layout
+
+With `java_layout=multi-module`, the project gets `<prefix>-parent/pom.xml` (packaging `pom`); add modules as
+sibling directories. `<prefix>` is the `java_parent_prefix` answer, by default the artifact id. The template does not support
+multi-module with Spring Boot yet.
 
 ## Optional CI
 

@@ -41,6 +41,19 @@ spring_boot:
   default: false
   when: "{{ language == 'java' }}"
 
+java_layout:
+  type: str
+  help: Java project layout, a single module or a sibling parent POM with modules
+  choices:
+    - single
+    - multi-module
+  default: single
+  when: "{{ language == 'java' }}"
+  validator: >-
+    {% if java_layout == 'multi-module' and spring_boot -%}
+    Multi-module is not available with Spring Boot
+    {%- endif %}
+
 java_keywords:
   type: yaml
   when: false
@@ -159,3 +172,23 @@ java_package_path:
   type: str
   when: false
   default: "{{ java_package | replace('.', '/') }}"
+
+java_parent_prefix:
+  type: str
+  help: Prefix of the parent POM directory and artifact id, <prefix>-parent
+  default: "{{ java_artifact_id }}"
+  when: "{{ language == 'java' and java_layout == 'multi-module' }}"
+  validator: >-
+    {% if not (java_parent_prefix | regex_search('^[a-z0-9]+(-[a-z0-9]+)*$')) -%}
+    Use lowercase words separated by hyphens, such as my-project
+    {%- endif %}
+
+java_parent_directory:
+  type: str
+  when: false
+  default: "{{ java_parent_prefix }}-parent"
+
+java_pom_path_prefix:
+  type: str
+  when: false
+  default: "{% if java_layout == 'multi-module' %}{{ java_parent_directory }}/{% endif %}"

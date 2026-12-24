@@ -4,3 +4,8 @@
 
 A {{ language }} {{ project_kind }}{% if spring_boot %} using Spring Boot{% endif %}, generated from
 [project-template](https://github.com/gnantel/project-template).
+{%- if language == 'java' and java_layout == 'multi-module' %}
+
+The Maven build is multi-module: the parent POM is `{{ java_parent_directory }}/pom.xml` and each module is a
+directory beside it. See `CLAUDE.md` for how to add one.
+{%- endif %}

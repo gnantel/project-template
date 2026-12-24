@@ -110,6 +110,15 @@ and tests together and exposes a small surface.
 - `src/<feature>/`: one directory per feature, with its `*.test.ts` files
   beside the code they test
 - `src/index.ts`: the public surface
+{%- elif language == 'java' and java_layout == 'multi-module' -%}
+- `{{ java_parent_directory }}/pom.xml`: the parent POM. It holds the shared build configuration
+  (compiler with Error Prone, surefire, Spotless, Checkstyle) that every module inherits.
+- `<module>/`: one directory per module beside the parent, each with its own `pom.xml`
+  and the single-module source layout (`src/main/java/<package>/<feature>/`, with tests under `src/test/java`).
+- A module declares `<relativePath>../{{ java_parent_directory }}</relativePath>` in its `<parent>`, and the
+  parent lists it in `<modules>` as `../<module>`.
+- Run every recipe from the repository root. Maven finds `.mvn/` there, so the shared
+  `checkstyle.xml` and `java-format/` resolve for every module.
 {%- elif language == 'java' -%}
 - `src/main/java/{{ java_package_path }}/<feature>/`: one package per feature
 - `src/test/java/{{ java_package_path }}/<feature>/`: that feature's tests
