@@ -192,3 +192,16 @@ java_pom_path_prefix:
   type: str
   when: false
   default: "{% if java_layout == 'multi-module' %}{{ java_parent_directory }}/{% endif %}"
+
+java_parent_pom:
+  type: str
+  help: Which parent POM the project inherits, from the kind and Spring Boot
+  when: false
+  default: >-
+    {% if project_kind != 'library' -%}
+    toolkit-app-parent
+    {%- elif spring_boot -%}
+    spring-boot-starter-parent
+    {%- else -%}
+    none
+    {%- endif %}
