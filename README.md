@@ -49,6 +49,13 @@ The project's `.mise.toml` provides `just`, lefthook and the language's tools, s
 
 Generated projects include `.claude/settings.json`: a permission allowlist for the project's tooling and read-only git, a hook that formats each file Claude edits (`just fmt-files`) and a hook that runs `just lint` before Claude finishes a turn, both through `mise exec --` like the git hooks. Every project enables `coding-standards@personal`. Services also enable `operational-readiness@personal` and get a `.claude/operational.md` stub; Spring Boot projects enable `spring-boot@personal`. The hooks need `jq`. A `CLAUDE.md` skeleton lists the commands and layout. The settings declare the `personal` marketplace these plugins come from (GitHub `gnantel/claude-plugins`), and Claude Code registers it once you trust the project folder. Enabling a plugin doesn't install it: if it isn't on your machine yet, run `claude plugin install <name>@personal --scope project` from the project.
 
+## Java parent POM
+
+Applications and services inherit `com.gerardnantel:toolkit-app-parent` from [java-toolkit](https://github.com/gnantel/java-toolkit),
+with or without Spring Boot, so that they all log through Log4j2. Spring Boot libraries inherit
+`spring-boot-starter-parent`, and libraries without Spring Boot have no parent: the logging backend is the
+application's choice. With `java_layout=multi-module`, `<prefix>-parent` inherits the same parent.
+
 ## Java multi-module layout
 
 With `java_layout=multi-module`, the project gets `<prefix>-parent/pom.xml` (packaging `pom`); add modules as

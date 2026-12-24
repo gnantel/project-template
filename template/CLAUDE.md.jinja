@@ -42,6 +42,15 @@ Claude formats each edited file with `just fmt-files` and runs `just lint` befor
 `.claude/settings.json`). Both hooks run through `mise exec --`.
 
 {% if language == 'java' -%}
+{%- if java_parent_pom == 'toolkit-app-parent' %}
+## Java build
+
+- The POM inherits `com.gerardnantel:toolkit-app-parent`, which runs the application on Log4j2 and fails the
+  build if `logback-classic` comes back. Don't add a logging starter or exclude Logback yourself; exclude
+  Logback from the dependency that brings it.
+- It manages dependency versions, so declare dependencies without versions where it does.
+
+{% endif -%}
 ## Java formatting
 
 - Spotless uses Eclipse JDT with `java-format/eclipse-jdt.prefs`, the only formatting policy.
