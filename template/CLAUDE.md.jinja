@@ -126,19 +126,25 @@ and tests together and exposes a small surface.
   and the single-module source layout (`src/main/java/<package>/<feature>/`, with tests under `src/test/java`).
 - A module declares `<relativePath>../{{ java_parent_directory }}</relativePath>` in its `<parent>`, and the
   parent lists it in `<modules>` as `../<module>`.
+{%- if spring_boot %}
+- The first module is `{{ java_module_name }}`.{% if project_kind != 'library' %} Only it runs with `just dev`: the parent sets
+  `spring-boot.run.skip` to `true` and the application module sets it back to `false`. A new module that
+  should run needs the same property and the `spring-boot-maven-plugin`.{% endif %}
+  Put `<concept>.defaults.yaml` files beside the code: the parent packages them in every module.
+{%- endif %}
 - Run every recipe from the repository root. Maven finds `.mvn/` there, so the shared
   `checkstyle.xml` and `java-format/` resolve for every module.
 {%- elif language == 'java' -%}
 - `src/main/java/{{ java_package_path }}/<feature>/`: one package per feature
 - `src/test/java/{{ java_package_path }}/<feature>/`: that feature's tests
-{%- if spring_boot %}
+{%- else -%}
+- TODO: describe the feature layout
+{%- endif %}
+{%- if language == 'java' and spring_boot %}
 - Each feature package has one `<Concept>Configuration` wiring its plain beans with `@Bean`,
   a `*Settings` record and the `<concept>.defaults.yaml` beside it. Constructor injection only.
   The feature's `@Configuration` loads the defaults with `@YamlPropertySource`;
   `application.yaml` and environment variables override them.
-{%- endif %}
-{%- else -%}
-- TODO: describe the feature layout
 {%- endif %}
 {%- if project_kind == 'service' %}
 

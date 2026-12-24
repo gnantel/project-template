@@ -86,7 +86,11 @@ check:
 {%- if spring_boot and project_kind != 'library' %}
 
 dev:
+{%- if java_layout == 'multi-module' %}
+    mvn -B -f {{ java_parent_directory }} -pl ../{{ java_module_name }} -am compile spring-boot:run
+{%- else %}
     mvn -B spring-boot:run
+{%- endif %}
 {%- endif %}
 {%- else -%}
 {% for recipe in ['fmt', 'lint', 'test'] -%}
