@@ -49,6 +49,9 @@ Claude formats each edited file with `just fmt-files` and runs `just lint` befor
   build if `logback-classic` comes back. Don't add a logging starter or exclude Logback yourself; exclude
   Logback from the dependency that brings it.
 - It manages dependency versions, so declare dependencies without versions where it does.
+{%- if java_layout == 'single' and not spring_boot %}
+- `src/main/resources/log4j2.xml` logs to the console at `INFO`; change it there.
+{%- endif %}
 
 {% endif -%}
 ## Java formatting
