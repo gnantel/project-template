@@ -1,3 +1,4 @@
+# Questions, computed values and post-copy tasks for generating a project from this template.
 _subdirectory: template
 _min_copier_version: "9.0.0"
 
@@ -117,7 +118,7 @@ python_keywords:
 
 ci:
   type: bool
-  help: Generate a GitHub Actions CI workflow (lint, then test)?
+  help: Generate a GitHub Actions CI workflow (lint and test)?
   default: false
   when: "{{ language in ['python', 'rust', 'typescript', 'java'] }}"
 
