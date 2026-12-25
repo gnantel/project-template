@@ -73,8 +73,12 @@ services only), then `<prefix>-parent`, then the modules. Without Spring Boot, n
 ## Optional CI
 
 For Python, Rust, TypeScript and Java projects, the `ci` question (default `false`) adds
-`.github/workflows/ci.yml`. A `lint` job runs `just lint` first and the `test`
-job, which needs it, runs `just test`, so a lint failure costs no test minutes.
+`.github/workflows/ci.yml`. For Python, Rust and TypeScript, a `lint` job runs `just lint`
+first and the `test` job, which needs it, runs `just test`, so a lint failure costs no test
+minutes.
+
+Java has a single `check` job that runs `just check`, to download from Maven Central as
+little as possible. A repository that requires status checks must require `check`.
 
 ## Publish it on GitHub
 
