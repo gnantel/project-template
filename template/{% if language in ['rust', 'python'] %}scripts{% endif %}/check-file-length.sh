@@ -39,7 +39,8 @@ report_too_long_files() {
   xargs -0 sh -c '
     max=$1; shift
     for file; do
-      [ -f "$file" ] && [ ! -L "$file" ] || continue
+      [ -f "$file" ] || continue
+      [ -L "$file" ] && continue
       awk -v max="$max" "END { if (NR > max) print FILENAME \": \" NR \" lines (max \" max \")\" }" "./$file"
     done' sh "$max_lines"
 }
