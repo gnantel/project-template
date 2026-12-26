@@ -116,11 +116,12 @@ and tests together and exposes a small surface.
 - `tests/<feature>/`: that feature's tests
 {%- elif language == 'rust' -%}
 - `src/<feature>/`: one module per feature, `mod.rs` exposing its surface
-- `src/<feature>/foo_tests.rs`: unit tests for `foo.rs`, loaded from it with
-  `#[cfg(test)] #[path = "foo_tests.rs"] mod tests;`
+- `src/<feature>/tests/`: that feature's unit tests. `foo.rs` loads `tests/foo.rs` with
+  `#[cfg(test)] #[path = "tests/foo.rs"] mod tests;`, and a `mod.rs` declares `#[cfg(test)] mod tests;`,
+  which loads `tests/mod.rs`
 {%- elif language == 'typescript' -%}
 - `src/<feature>/`: one directory per feature, with its `*.test.ts` files
-  beside the code they test
+  in a `tests/` folder inside it
 - `src/index.ts`: the public surface
 {%- elif language == 'java' and java_layout == 'multi-module' -%}
 - `{{ java_parent_directory }}/pom.xml`: the parent POM. It holds the shared build configuration
