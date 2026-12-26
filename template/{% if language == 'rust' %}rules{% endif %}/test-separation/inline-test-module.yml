@@ -2,7 +2,7 @@
 id: rust-inline-test-module
 language: rust
 severity: error
-message: "Move the test module body into foo_tests.rs and declare it with #[path]."
+message: "Move the test module body into the feature's tests/ folder: foo.rs loads tests/foo.rs with #[path], mod.rs, lib.rs and main.rs load tests/mod.rs without it."
 rule:
   kind: mod_item
   has:

@@ -5,5 +5,5 @@ pub fn greet(name: &str) -> String {
 }
 
 #[cfg(test)]
-#[path = "greet_tests.rs"]
+#[path = "tests/greet.rs"]
 mod tests;
