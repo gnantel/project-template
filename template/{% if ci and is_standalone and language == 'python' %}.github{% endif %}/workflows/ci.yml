@@ -22,7 +22,7 @@ jobs:
       - uses: extractions/setup-just@v4
       - uses: jdx/mise-action@v5
         with:
-          install_args: ast-grep
+          install_args: ast-grep python
       - uses: astral-sh/setup-uv@v10.3.3
         with:
           enable-cache: true
@@ -35,6 +35,9 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: extractions/setup-just@v4
+      - uses: jdx/mise-action@v5
+        with:
+          install_args: python
       - uses: astral-sh/setup-uv@v10.3.3
         with:
           enable-cache: true

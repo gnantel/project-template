@@ -31,7 +31,7 @@ jobs:
       - uses: extractions/setup-just@v4
       - uses: jdx/mise-action@v5
         with:
-          install_args: ast-grep
+          install_args: ast-grep{% if language == 'python' %} python{% endif %}
 {%- if language == 'python' %}
       - uses: astral-sh/setup-uv@v10.3.3
         with:
