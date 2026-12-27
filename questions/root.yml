@@ -53,3 +53,13 @@ folders:
     Folder '{{ folder }}' has the unsupported language '{{ folder_language }}', use one of {{ supported_languages | join(', ') }}.{{ ' ' }}
     {%- endif -%}
     {%- endfor %}
+
+service_folders:
+  type: yaml
+  help: "Which folders are services, such as [backend]"
+  default: []
+  when: "{{ is_root }}"
+  validator: >-
+    {% if service_folders is string or service_folders | reject('in', folders) | list -%}
+    List folders that the folders answer names, such as [backend]
+    {%- endif %}

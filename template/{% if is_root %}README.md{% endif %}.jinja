@@ -34,3 +34,6 @@ uvx copier update --trust --defaults --data folders='{{ dict(folders | dictsort)
 ```
 
 Then generate it as above. The languages are `{{ supported_languages | join('`, `') }}`.
+
+The Claude Code setup also needs to know about services and Spring Boot: add `--data service_folders='[<folder>]'`
+to the command, listing every service folder, or `--data spring_boot=true` if a folder uses Spring Boot.

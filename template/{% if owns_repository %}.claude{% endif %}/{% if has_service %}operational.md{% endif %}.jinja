@@ -1,6 +1,11 @@
 # Operational conventions
+{%- for folder in (service_folders if is_root else ['']) %}
+{%- if is_root %}
 
-{% if language == 'python' -%}
+## `{{ folder }}/`
+{%- endif %}
+
+{% if (folders[folder] if is_root else language) == 'python' -%}
 - Metrics: prometheus-client; Prometheus naming (`snake_case`, `_total`, `_seconds`).
 - Logging: structlog with key-value fields; never log emails or names.
 - Resilience: httpx with explicit timeouts; tenacity for retries of idempotent calls.
@@ -9,3 +14,4 @@
 - Logging: TODO
 - Resilience: TODO
 {%- endif %}
+{%- endfor %}

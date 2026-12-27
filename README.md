@@ -34,9 +34,13 @@ uvx copier copy --trust --data repository_role=root \
   gh:gnantel/project-template <repository>
 ```
 
-The root holds what the repository has only once: Git and lefthook setup, the tools of every folder's language,
-and `just` recipes that run across the folders. It has no sources or lint rules of its own, and no Claude Code
-setup or CI. Then generate each folder as below. The root's README says how to add a folder later.
+The root holds what the repository has only once: Git and lefthook setup, the Claude Code setup, the tools of
+every folder's language, and `just` recipes that run across the folders. It has no sources or lint rules of its
+own, and no CI. Then generate each folder as below. The root's README says how to add a folder later.
+
+A language alone does not say what a folder needs from the Claude Code setup, so the root also asks which folders
+are services (`service_folders`, such as `[backend]`) and, with a Java folder, whether one uses Spring Boot
+(`spring_boot`).
 
 ## Generate into a folder of a larger repository
 
@@ -49,7 +53,7 @@ uvx copier copy --trust --data repository_role=folder gh:gnantel/project-templat
 
 The template then leaves out what that repository has only once: `lefthook.yml`, `.claude/`, `.mise.toml` and
 the CI workflow, and it creates no repository, commit or hooks. The sections below on Git hooks, Claude Code
-setup, CI and GitHub describe standalone projects. Run the `just` recipes from the folder, and update it there
+setup, CI and GitHub describe standalone projects (a shared root has the same Claude Code setup). Run the `just` recipes from the folder, and update it there
 with `uvx copier update --trust`.
 
 The folder gets its tools from a `.mise.toml` at the repository root, which a shared root generates. In a
@@ -83,6 +87,8 @@ The project's `.mise.toml` provides `just`, lefthook and the language's tools, s
 ## Claude Code setup
 
 Generated projects include `.claude/settings.json`: a permission allowlist for the project's tooling and read-only git, a hook that formats each file Claude edits (`just fmt-files`) and a hook that runs `just lint` before Claude finishes a turn, both through `mise exec --` like the git hooks, in the checkout (main or worktree) being worked in. Every project enables `coding-standards@personal`. Services also enable `operational-readiness@personal` and get a `.claude/operational.md` stub; Spring Boot projects enable `spring-boot@personal`. The hooks need `jq`. A `CLAUDE.md` skeleton lists the commands and layout. The settings declare the `personal` marketplace these plugins come from (GitHub `gnantel/claude-plugins`), and Claude Code registers it once you trust the project folder. Enabling a plugin doesn't install it: if it isn't on your machine yet, run `claude plugin install <name>@personal --scope project` from the project.
+
+A shared root has one such setup for all its folders: the permissions and plugins of every folder's language and answers, a single `operational.md` with a section per service, and a `CLAUDE.md` that lists the folders and points to each one's own.
 
 ## TypeScript workspace layout
 
