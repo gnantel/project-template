@@ -1,0 +1,172 @@
+{% set run_directory = 'repository root' if is_standalone else "project's folder" -%}
+# {{ project_name }}
+
+{{ project_description }}
+
+## Commands
+
+{% if language == 'python' -%}
+- Install: `uv sync`
+- Format: `just fmt`
+- Lint (format check, ruff, pyright, ast-grep rules in `rules/`): `just lint`
+- Test: `just test`
+- Lint and test: `just check`
+{%- elif language == 'rust' -%}
+- Build: `cargo build`
+- Format: `just fmt`
+- Lint (format check, clippy with warnings as errors, ast-grep rules in `rules/`): `just lint`
+- Test (nextest when installed, else `cargo test`): `just test`
+{%- elif language == 'typescript' -%}
+- Install: `pnpm install`
+- Format: `just fmt`
+- Lint (Biome, tsc, ast-grep rules in `rules/`): `just lint`
+- Test: `just test`
+- Lint and test: `just check`
+{%- elif language == 'java' -%}
+- Format: `just fmt`
+- Lint (format check, compile with Error Prone, ast-grep rules in `rules/`): `just lint`
+- Test: `just test`
+- Lint and test: `just check`
+{%- else -%}
+- Install: TODO
+- Format: TODO
+- Lint: TODO
+- Test: TODO
+{%- endif %}
+{%- if language == 'java' and spring_boot and project_kind != 'library' %}
+- Run: `just dev`
+{%- elif project_kind != 'library' %}
+- Run: TODO
+{%- endif %}
+
+{% if language == 'java' -%}
+{%- if java_parent_pom == 'toolkit-app-parent' %}
+## Java build
+
+- The POM inherits `com.gerardnantel:toolkit-app-parent`, which runs the application on Log4j2 and fails the
+  build if `logback-classic` comes back. Don't add a logging starter or exclude Logback yourself; exclude
+  Logback from the dependency that brings it.
+- It manages dependency versions, so declare dependencies without versions where it does.
+{%- if java_layout == 'single' and not spring_boot %}
+- `src/main/resources/log4j2.xml` logs to the console at `INFO`; change it there.
+{%- endif %}
+
+{% endif -%}
+## Java formatting
+
+- Spotless uses Eclipse JDT with `java-format/eclipse-jdt.prefs`, the only formatting policy.
+- IntelliJ users can import the profile or use the Eclipse Code Formatter plugin for exact output.
+- Use `just fmt` for the whole project or `just fmt-files <files>` for selected files.
+
+{% endif -%}
+## Length limits
+
+`just lint` fails on functions over {% if language == 'rust' %}100{% else %}50{% endif %} lines and on files over 300 lines.
+
+{% if language == 'python' -%}
+- Functions: ruff `PLR0915` counts statements, not lines, so the limit is set to 48 statements, the closest
+  match to 50 lines.
+- Files: `scripts/check-file-length.sh`, since ruff has no file-length rule.
+{%- elif language == 'rust' -%}
+- Functions: clippy `too_many_lines` counts the lines between a function's braces and skips blank and comment
+  lines, so the threshold in `clippy.toml` is 99, the closest match to 100 lines.
+- Files: `scripts/check-file-length.sh`, since clippy has no file-length rule.
+{%- elif language == 'typescript' -%}
+- Functions: Biome `noExcessiveLinesPerFunction` counts the lines inside the body, so `maxLines` is 48 for a
+  50-line function.
+- Files: Biome `noExcessiveLinesPerFile`.
+{%- elif language == 'java' -%}
+- Functions and files: Checkstyle `MethodLength` and `FileLength` in `checkstyle.xml`, run by Maven in the
+  `validate` phase (Error Prone has no length checks).
+{%- endif %}
+
+## File headers
+
+`just lint` fails on a source file that does not start with a comment stating its purpose.
+
+{% if language == 'python' -%}
+- ruff `D100` (modules) and `D104` (packages), plus an ast-grep rule in `rules/file-header/` because ruff skips
+  private modules (`_name.py`): a module docstring, including in tests and `__init__.py`.
+{%- elif language == 'rust' -%}
+- ast-grep rule `rules/file-header/`: a `//!` comment as the first thing in the file, including in tests,
+  `build.rs` and `mod.rs`. Generated files are not exempt: keep them out of the repository or add their
+  path to `ignores` in the rule.
+{%- elif language == 'typescript' -%}
+- ast-grep rules `rules/file-header/`: a `/** ... */` comment as the first thing in the file, including
+  tests and config files. `.d.ts` files are exempt. Generated files are not exempt: keep them out of the
+  repository or add their path to `ignores` in the rules.
+{%- elif language == 'java' -%}
+- Checkstyle `MissingJavadocType`: a Javadoc comment on every class, interface, enum and record of any
+  visibility, including in tests. Files without a type (`package-info.java`) are not checked.
+{%- endif %}
+{%- if language in ['python', 'rust', 'typescript'] %}
+
+ast-grep does not scan zero-byte files, so an empty file passes: give it its header.
+{%- endif %}
+
+## Layout
+
+Code is organized by feature, never by layer. A feature keeps its code, config
+and tests together and exposes a small surface.
+
+{% if language == 'python' -%}
+- `src/{{ package_name }}/<feature>/`: one directory per feature
+- `tests/<feature>/`: that feature's tests
+{%- elif language == 'rust' -%}
+- `src/<feature>/`: one module per feature, `mod.rs` exposing its surface
+- `src/<feature>/tests/`: that feature's unit tests. `foo.rs` loads `tests/foo.rs` with
+  `#[cfg(test)] #[path = "tests/foo.rs"] mod tests;`, and a `mod.rs` declares `#[cfg(test)] mod tests;`,
+  which loads `tests/mod.rs`
+{%- elif language == 'typescript' and typescript_layout == 'workspace' -%}
+- `packages/<package>/`: one directory per package of the pnpm workspace, each with its own `package.json`
+  and a `tsconfig.json` extending the root `tsconfig.base.json`. The first is `packages/{{ first_module_short_name }}`.
+- `packages/<package>/src/<feature>/`: one directory per feature, with its `*.test.ts` files
+  in a `tests/` folder inside it
+- `packages/<package>/src/index.ts`: the package's public surface
+- The dev tooling is in the root `package.json`. Run every recipe from the {{ run_directory }}: it covers
+  every package.
+
+## Adding a package
+
+1. Create `packages/<name>/` with a `src/index.ts` and copies of the first package's `package.json` and
+   `tsconfig.json`. Name it `@{{ project_slug }}/<name>`.
+2. To use a sibling, add `"dependencies": { "@{{ project_slug }}/<sibling>": "workspace:*" }` to its
+   `package.json` and import it by that name. Add third-party packages with `pnpm --filter <package> add`.
+3. Run `pnpm install` and commit `pnpm-lock.yaml`.
+{%- elif language == 'typescript' -%}
+- `src/<feature>/`: one directory per feature, with its `*.test.ts` files
+  in a `tests/` folder inside it
+- `src/index.ts`: the public surface
+{%- elif language == 'java' and java_layout == 'multi-module' -%}
+- `{{ java_parent_directory }}/pom.xml`: the parent POM. It holds the shared build configuration
+  (compiler with Error Prone, surefire, Spotless, Checkstyle) that every module inherits.
+- `<module>/`: one directory per module beside the parent, each with its own `pom.xml`
+  and the single-module source layout (`src/main/java/<package>/<feature>/`, with tests under `src/test/java`).
+- A module declares `<relativePath>../{{ java_parent_directory }}</relativePath>` in its `<parent>`, and the
+  parent lists it in `<modules>` as `../<module>`.
+{%- if spring_boot %}
+- The first module is `{{ java_module_name }}`.{% if project_kind != 'library' %} Only it runs with `just dev`: the parent sets
+  `spring-boot.run.skip` to `true` and the application module sets it back to `false`. A new module that
+  should run needs the same property and the `spring-boot-maven-plugin`.{% endif %}
+  Put `<concept>.defaults.yaml` files beside the code: the parent packages them in every module.
+{%- endif %}
+- Run every recipe from the {{ run_directory }}. Maven finds `.mvn/` there, so the shared
+  `checkstyle.xml` and `java-format/` resolve for every module.
+{%- elif language == 'java' -%}
+- `src/main/java/{{ java_package_path }}/<feature>/`: one package per feature
+- `src/test/java/{{ java_package_path }}/<feature>/`: that feature's tests
+{%- else -%}
+- TODO: describe the feature layout
+{%- endif %}
+{%- if language == 'java' and spring_boot %}
+- Each feature package has one `<Concept>Configuration` wiring its plain beans with `@Bean`,
+  a `*Settings` record and the `<concept>.defaults.yaml` beside it. Constructor injection only.
+  The feature's `@Configuration` loads the defaults with `@YamlPropertySource`;
+  `application.yaml` and environment variables override them.
+{%- endif %}
+{%- if project_kind == 'service' and is_standalone %}
+
+## Operations
+
+Metrics, logging and resilience conventions are in `.claude/operational.md`.
+{%- endif %}
