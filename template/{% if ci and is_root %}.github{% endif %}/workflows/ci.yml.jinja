@@ -2,21 +2,9 @@
 # One job per folder, so that a failure shows which folder it is in. Each job installs only what its
 # folder needs, and each folder has a dependency cache of its own where the cache action allows it.
 # Maven Central rate-limits GitHub's runners, so a Java folder's cache has a fallback key.
-name: CI
-
-on:
-  push:
-    branches: [main]
-  pull_request:
-
-permissions:
-  contents: read
-
-concurrency:
-  group: ci-{% raw %}${{ github.ref }}{% endraw %}
-  cancel-in-progress: true
-
+{% include 'ci/header.yml.jinja' %}
 jobs:
+{%- set runs_lint, runs_tests = true, true %}
 {%- for folder, language in folders | dictsort %}
 {%- if loop.index > 1 %}
 {% endif %}
@@ -26,47 +14,6 @@ jobs:
     defaults:
       run:
         working-directory: {{ folder }}
-    steps:
-      - uses: actions/checkout@v7
-      - uses: extractions/setup-just@v4
-      - uses: jdx/mise-action@v5
-        with:
-          install_args: ast-grep{% if language == 'python' %} python{% endif %}
-{%- if language == 'python' %}
-      - uses: astral-sh/setup-uv@v10.3.3
-        with:
-          enable-cache: true
-          working-directory: {{ folder }}
-          cache-suffix: {{ folder }}
-{%- elif language == 'typescript' %}
-      - uses: pnpm/action-setup@v6
-        with:
-          package_json_file: {{ folder }}/package.json
-      # Folders with identical lockfiles share this cache, whose contents are then the same.
-      - uses: actions/setup-node@v7
-        with:
-          node-version-file: {{ folder }}/package.json
-          cache: pnpm
-          cache-dependency-path: {{ folder }}/pnpm-lock.yaml
-      - run: pnpm install --frozen-lockfile
-{%- elif language == 'rust' %}
-      - uses: Swatinem/rust-cache@v2
-        with:
-          workspaces: {{ folder }}
-      - uses: taiki-e/install-action@v2
-        with:
-          tool: nextest
-{%- elif language == 'java' %}
-      - uses: actions/setup-java@v6.3.0
-        with:
-          distribution: temurin
-          java-version: "21"
-      # The dot, which folder names cannot contain, keeps the fallback key from matching another folder's.
-      - uses: actions/cache@v6
-        with:
-          path: ~/.m2/repository
-          key: maven-{% raw %}${{ runner.os }}{% endraw %}-{{ folder }}.{% raw %}${{{% endraw %} hashFiles('{{ folder }}/**/pom.xml') }}
-          restore-keys: maven-{% raw %}${{ runner.os }}{% endraw %}-{{ folder }}.
-{%- endif %}
+    steps:{% include 'ci/setup-steps.yml.jinja' %}
       - run: just check
 {%- endfor %}

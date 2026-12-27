@@ -1,0 +1,11 @@
+# Lint, format and test on GitHub Actions, using the same just recipes as local development.
+# One job and a cache with a fallback key, so that runs download as little as possible from
+# Maven Central, which rate-limits GitHub's runners.
+{% include 'ci/header.yml.jinja' %}
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+{%- set runs_lint, runs_tests, folder = true, true, '' %}
+    steps:{% include 'ci/setup-steps.yml.jinja' %}
+      - run: just check
