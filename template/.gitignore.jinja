@@ -8,7 +8,11 @@
 __pycache__/
 *.py[cod]
 .venv/
+{%- if project_kind == 'library' %}
 uv.lock
+{%- elif repository_role == 'folder' %}
+!uv.lock
+{%- endif %}
 .pytest_cache/
 .ruff_cache/
 .pyright/

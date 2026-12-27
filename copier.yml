@@ -4,11 +4,14 @@ _subdirectory: template
 _min_copier_version: "9.6.0"
 
 _tasks:
-  # TypeScript installs its packages before the shared initial commit so that
-  # pnpm-lock.yaml is in that commit. lefthook install comes after the commit
-  # because it needs the .git directory the shared task creates.
+  # TypeScript installs its packages and Python applications/services lock their
+  # dependencies before the shared initial commit so that their lockfiles are in
+  # that commit. lefthook install comes after the commit because it needs the .git
+  # directory the shared task creates.
   - command: "mise trust && mise install && mise exec -- pnpm install"
     when: "{{ language == 'typescript' and is_standalone }}"
+  - command: "mise trust && mise install && mise exec -- uv lock"
+    when: "{{ language == 'python' and project_kind != 'library' and is_standalone }}"
   # A folder uses the repository's root .mise.toml, which this template did not
   # generate, so it must be trusted already: `mise install` would trust it silently.
   # copier update also runs tasks in temporary repositories that have no commits.
@@ -24,8 +27,8 @@ _tasks:
         echo "Review the configuration above and run 'mise trust' there." >&2
         exit 1
       fi
-      mise install && mise exec -- pnpm install
-    when: "{{ language == 'typescript' and repository_role == 'folder' }}"
+      mise install && mise exec -- {% if language == 'typescript' %}pnpm install{% else %}uv lock{% endif %}
+    when: "{{ (language == 'typescript' or (language == 'python' and project_kind != 'library')) and repository_role == 'folder' }}"
   - command: "[ -e .git ] || (git init -b main && git add -A && git commit -m 'Initial commit from project-template')"
     when: "{{ owns_repository }}"
   - command: "mise trust && mise install && mise exec -- lefthook install"
