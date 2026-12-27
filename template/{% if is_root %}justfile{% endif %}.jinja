@@ -20,6 +20,7 @@ mod {{ folder }}
     folder=$1; shift; given_count=$#; \
     folder_path=$(realpath "$folder"); \
     for file in "$@"; do \
+      [ -e "$file" ] || continue; \
       path=$(realpath "$file"); \
       case "$path" in "$folder_path"/*) set -- "$@" "$path" ;; esac; \
     done; \
