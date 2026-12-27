@@ -59,9 +59,10 @@ setup, and CI of its own). Run the `just` recipes from the folder, and update it
 `uvx copier update --trust`.
 
 The folder gets its tools from a `.mise.toml` at the repository root, which a shared root generates. In a
-repository without one, you write it, listing the tools of every folder's language. TypeScript installs its packages after the copy and on each update, so it needs that
-file to exist and to be trusted (`mise trust` at the root). Otherwise it stops with an error instead of skipping
-the install: the template never trusts a file it did not generate.
+repository without one, you write it, listing the tools of every folder's language. TypeScript installs its packages
+and Python applications and services lock their dependencies (`uv.lock`) after the copy and on each update, so they
+need that file to exist and to be trusted (`mise trust` at the root). Otherwise they stop with an error instead of
+skipping the step: the template never trusts a file it did not generate.
 
 ## Day-to-day commands
 
