@@ -34,12 +34,12 @@ uvx copier copy --trust --data repository_role=root \
   gh:gnantel/project-template <repository>
 ```
 
-The root holds what the repository has only once: Git and lefthook setup, the Claude Code setup, the tools of
+The root holds what the repository has only once: Git and lefthook setup, the agent and Claude Code setup, the tools of
 every folder's language, and `just` recipes that run across the folders. It has no sources or lint rules of its
 own, and its CI is [optional](#optional-ci). Then generate each folder as below. The root's README says how to add
 a folder later.
 
-A language alone does not say what a folder needs from the Claude Code setup, so the root also asks which folders
+A language alone does not say what a folder needs from the agent and Claude Code setup, so the root also asks which folders
 are services (`service_folders`, such as `[backend]`) and, with a Java folder, whether one uses Spring Boot
 (`spring_boot`).
 
@@ -52,10 +52,10 @@ already has its own Git setup, such as a shared root:
 uvx copier copy --trust --data repository_role=folder gh:gnantel/project-template <repository>/<folder>
 ```
 
-The template then leaves out what that repository has only once: `lefthook.yml`, `.claude/`, `.mise.toml` and
-the CI workflow, and it creates no repository, commit or hooks. The sections below on Git hooks, Claude Code
-setup, CI and GitHub describe standalone projects (a shared root has the same Claude Code setup, and CI of its
-own). Run the `just` recipes from the folder, and update it there with
+The template then leaves out what that repository has only once: `lefthook.yml`, `.claude/`, `docs/operational.md`, `.mise.toml` and
+the CI workflow, and it creates no repository, commit or hooks. The sections below on Git hooks, agent and
+Claude Code setup, CI and GitHub describe standalone projects (a shared root has the same agent and Claude Code
+setup, and CI of its own). Run the `just` recipes from the folder, and update it there with
 `uvx copier update --trust`.
 
 The folder gets its tools from a `.mise.toml` at the repository root, which a shared root generates. In a
@@ -86,11 +86,30 @@ they format exactly as `just fmt` does, using the profile in `java-format/eclips
 The project's `.mise.toml` provides `just`, lefthook and the language's tools, so generating a project needs
 [mise](https://mise.jdx.dev).
 
+## Agent setup
+
+Every project gets an `AGENTS.md` skeleton listing its commands and layout. Standalone services also get a
+`docs/operational.md` stub for metrics, logging and resilience conventions.
+
+A shared root has an `AGENTS.md` that lists the folders and points to each one's own, and a single
+`docs/operational.md` with a section per service folder.
+
 ## Claude Code setup
 
-Generated projects include `.claude/settings.json`: a permission allowlist for the project's tooling and read-only git, a hook that formats each file Claude edits (`just fmt-files`) and a hook that runs `just lint` before Claude finishes a turn, both through `mise exec --` like the git hooks, in the checkout (main or worktree) being worked in. Every project enables `coding-standards@personal`. Services also enable `operational-readiness@personal` and get a `docs/operational.md` stub; Spring Boot projects enable `spring-boot@personal`. The hooks need `jq`. An `AGENTS.md` skeleton lists the commands and layout, and a minimal `CLAUDE.md` shim imports it and notes the hooks. The settings declare the `personal` marketplace these plugins come from (GitHub `gnantel/agent-plugins`), and Claude Code registers it once you trust the project folder. Enabling a plugin doesn't install it: if it isn't on your machine yet, run `claude plugin install <name>@personal --scope project` from the project.
+Generated projects include a minimal `CLAUDE.md` shim that imports `@AGENTS.md` (and notes the hooks in
+standalone projects and shared roots), plus `.claude/settings.json`: a permission allowlist for the project's
+tooling and read-only git, a hook that formats each file Claude edits (`just fmt-files`) and a hook that runs
+`just lint` before Claude finishes a turn, both through `mise exec --` like the git hooks, in the checkout
+(main or worktree) being worked in. The hooks need `jq`.
 
-A shared root has one such setup for all its folders: the permissions and plugins of every folder's language and answers, a single `docs/operational.md` with a section per service, and an `AGENTS.md` (imported by `CLAUDE.md`) that lists the folders and points to each one's own.
+Every project enables `coding-standards@personal`. Services also enable `operational-readiness@personal`, and
+Spring Boot projects enable `spring-boot@personal`. The settings declare the `personal` marketplace these
+plugins come from (GitHub `gnantel/agent-plugins`), and Claude Code registers it once you trust the project
+folder. Enabling a plugin doesn't install it: if it isn't on your machine yet, run
+`claude plugin install <name>@personal --scope project` from the project.
+
+A shared root has one `.claude/settings.json` for all its folders, combining the permissions and plugins of
+every folder's language and answers.
 
 ## TypeScript workspace layout
 
