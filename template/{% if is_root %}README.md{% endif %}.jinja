@@ -1,0 +1,36 @@
+# {{ project_name }}
+
+{{ project_description }}
+
+Each folder is a project of its own, generated from
+[project-template](https://github.com/gnantel/project-template):
+
+| Folder | Language |
+|---|---|
+{%- for folder, language in folders | dictsort %}
+| `{{ folder }}/` | {{ language }} |
+{%- endfor %}
+
+`just fmt`, `just lint`, `just test` and `just check` run here in every folder, or in one folder when run from
+it. The recipes here work only once every listed folder exists. After cloning, run
+`mise install && mise exec -- lefthook install`.
+
+## Generate a folder
+
+For each listed folder that does not exist yet, from this directory:
+
+```sh
+uvx copier copy --trust --data repository_role=folder --data language=<language> gh:gnantel/project-template <folder>
+```
+
+Commit once every listed folder exists, because the commit hook needs them all.
+
+## Add a folder
+
+With a clean working tree, add the folder to the list, which also installs its language's tools:
+
+```sh
+uvx copier update --trust --defaults --data folders='{{ dict(folders | dictsort) | to_json | replace('}', ', "<folder>": <language>}') }}'
+```
+
+Then generate it as above. The languages are `{{ supported_languages | join('`, `') }}`.

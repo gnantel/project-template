@@ -1,4 +1,5 @@
-# Questions, computed values and post-copy tasks for generating a project from this template.
+# Questions, computed values and post-copy tasks for generating a project, or the shared root of several,
+# from this template.
 _subdirectory: template
 _min_copier_version: "9.6.0"
 
@@ -26,9 +27,9 @@ _tasks:
       mise install && mise exec -- pnpm install
     when: "{{ language == 'typescript' and repository_role == 'folder' }}"
   - command: "[ -e .git ] || (git init -b main && git add -A && git commit -m 'Initial commit from project-template')"
-    when: "{{ is_standalone }}"
+    when: "{{ owns_repository }}"
   - command: "mise trust && mise install && mise exec -- lefthook install"
-    when: "{{ is_standalone }}"
+    when: "{{ owns_repository }}"
 
 project_name:
   type: str
@@ -38,14 +39,29 @@ project_description:
   type: str
   help: One-sentence description of the project
 
+repository_role:
+  type: str
+  help: A repository of its own, one folder of a larger repository, or the root those folders share
+  choices:
+    - standalone
+    - folder
+    - root
+  default: standalone
+
+is_standalone:
+  type: bool
+  help: repository_role is standalone. File names need it, as Jinja cannot compile templates under quoted names
+  when: false
+  default: "{{ repository_role == 'standalone' }}"
+
+---
+!include questions/root.yml
+---
 language:
   type: str
   help: Programming language
-  choices:
-    - python
-    - typescript
-    - rust
-    - java
+  choices: "{{ supported_languages }}"
+  when: "{{ is_project }}"
 
 project_kind:
   type: str
@@ -54,20 +70,13 @@ project_kind:
     - library
     - application
     - service
+  when: "{{ is_project }}"
 
-repository_role:
-  type: str
-  help: A repository of its own, or one folder of a larger repository
-  choices:
-    - standalone
-    - folder
-  default: standalone
-
-is_standalone:
-  type: bool
-  help: repository_role is standalone. File names need it, as Jinja cannot compile templates under quoted names
+used_languages:
+  type: yaml
+  help: The languages whose tools the repository needs
   when: false
-  default: "{{ repository_role == 'standalone' }}"
+  default: "{{ folders.values() | list if is_root else [language] }}"
 
 spring_boot:
   type: bool

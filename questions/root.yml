@@ -1,0 +1,55 @@
+# The questions of a shared root (repository_role=root), and the lists they share with the other questions.
+# copier.yml includes them between repository_role, which they depend on, and language, which depends on them.
+
+is_root:
+  type: bool
+  help: repository_role is root
+  when: false
+  default: "{{ repository_role == 'root' }}"
+
+is_project:
+  type: bool
+  help: repository_role is not root, so there is a project in one language
+  when: false
+  default: "{{ repository_role != 'root' }}"
+
+owns_repository:
+  type: bool
+  help: repository_role is not folder, so the files a repository has once belong here
+  when: false
+  default: "{{ repository_role != 'folder' }}"
+
+supported_languages:
+  type: yaml
+  when: false
+  default: [python, typescript, rust, java]
+
+root_recipes:
+  type: yaml
+  help: The root's recipes that run the same recipe in every folder
+  when: false
+  default: [fmt, lint, test, check]
+
+folders:
+  type: yaml
+  help: "Each folder of the repository and its language, such as {backend: typescript, ingest: python}"
+  when: "{{ is_root }}"
+  validator: >-
+    {% if folders is not mapping or folders | length == 0 -%}
+    Map at least one folder to its language, such as {backend: typescript, ingest: python}
+    {%- endif -%}
+    {%- set has_case_clash = folders is mapping and folders | unique | list | length < folders | length -%}
+    {%- if has_case_clash -%}
+    Folder names must differ in more than letter case.{{ ' ' }}
+    {%- endif -%}
+    {%- for folder, folder_language in (folders.items() if folders is mapping else []) -%}
+    {%- set is_malformed = not (folder | string | regex_search('^[A-Za-z][A-Za-z0-9_-]*\\Z')) -%}
+    {%- if folder is not string or is_malformed -%}
+    Folder name '{{ folder }}' must start with a letter and use only letters, digits, - and _.{{ ' ' }}
+    {%- elif folder in root_recipes + ['fmt-files'] or folder | lower == 'justfile' -%}
+    Folder name '{{ folder }}' is taken by the root's justfile.{{ ' ' }}
+    {%- endif -%}
+    {%- if folder_language not in supported_languages -%}
+    Folder '{{ folder }}' has the unsupported language '{{ folder_language }}', use one of {{ supported_languages | join(', ') }}.{{ ' ' }}
+    {%- endif -%}
+    {%- endfor %}
