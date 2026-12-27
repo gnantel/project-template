@@ -9,6 +9,10 @@ A {{ language }} {{ project_kind }}{% if spring_boot %} using Spring Boot{% endi
 Its POM inherits `toolkit-app-parent` from [java-toolkit](https://github.com/gnantel/java-toolkit), which
 runs it on Log4j2.
 {%- endif %}
+{%- if language == 'typescript' and typescript_layout == 'workspace' %}
+
+It is a pnpm workspace: each directory under `packages/` is a package. See `CLAUDE.md` for how to add one.
+{%- endif %}
 {%- if language == 'java' and java_layout == 'multi-module' %}
 
 The Maven build is multi-module: the parent POM is `{{ java_parent_directory }}/pom.xml` and each module is a

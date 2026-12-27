@@ -51,6 +51,15 @@ java_layout:
   default: single
   when: "{{ language == 'java' }}"
 
+typescript_layout:
+  type: str
+  help: TypeScript project layout, a single package or a pnpm workspace
+  choices:
+    - single
+    - workspace
+  default: single
+  when: "{{ language == 'typescript' }}"
+
 java_keywords:
   type: yaml
   when: false
@@ -159,11 +168,16 @@ java_class_prefix:
     {{ name }}
     {%- endif %}
 
-java_artifact_id:
+project_slug:
   type: str
   when: false
   default: >-
     {{ project_name | lower | regex_replace('[^a-z0-9]+', '-') | trim('-') or 'project' }}
+
+java_artifact_id:
+  type: str
+  when: false
+  default: "{{ project_slug }}"
 
 java_package_path:
   type: str
@@ -203,7 +217,7 @@ java_parent_pom:
     none
     {%- endif %}
 
-java_module_suffix:
+first_module_short_name:
   type: str
   help: core for a library, app for an application or service
   when: false
@@ -214,7 +228,7 @@ java_module_name:
   help: The first module of a multi-module Spring Boot project, beside the parent POM
   when: false
   default: >-
-    {{ java_parent_prefix }}-{{ java_module_suffix }}
+    {{ java_parent_prefix }}-{{ first_module_short_name }}
 
 java_source_root:
   type: str
@@ -222,3 +236,10 @@ java_source_root:
   when: false
   default: >-
     {% if java_layout == 'multi-module' and spring_boot %}{{ java_module_name }}/{% endif %}src
+
+typescript_source_root:
+  type: str
+  help: Where the sample sources go, src or packages/<package>/src
+  when: false
+  default: >-
+    {% if typescript_layout == 'workspace' %}packages/{{ first_module_short_name }}/{% endif %}src

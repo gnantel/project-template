@@ -1,0 +1,3 @@
+# The workspace's packages: every directory under packages/.
+packages:
+  - "packages/*"

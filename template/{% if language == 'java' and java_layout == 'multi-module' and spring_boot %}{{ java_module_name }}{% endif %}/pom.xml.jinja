@@ -12,7 +12,7 @@
   </parent>
 
   <artifactId>{{ java_module_name }}</artifactId>
-  <name>{{ project_name | e }} {{ java_module_suffix }}</name>
+  <name>{{ project_name | e }} {{ first_module_short_name }}</name>
 {%- if project_kind != 'library' %}
 
   <properties>

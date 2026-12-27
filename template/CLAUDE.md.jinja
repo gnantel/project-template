@@ -119,6 +119,22 @@ and tests together and exposes a small surface.
 - `src/<feature>/tests/`: that feature's unit tests. `foo.rs` loads `tests/foo.rs` with
   `#[cfg(test)] #[path = "tests/foo.rs"] mod tests;`, and a `mod.rs` declares `#[cfg(test)] mod tests;`,
   which loads `tests/mod.rs`
+{%- elif language == 'typescript' and typescript_layout == 'workspace' -%}
+- `packages/<package>/`: one directory per package of the pnpm workspace, each with its own `package.json`
+  and a `tsconfig.json` extending the root `tsconfig.base.json`. The first is `packages/{{ first_module_short_name }}`.
+- `packages/<package>/src/<feature>/`: one directory per feature, with its `*.test.ts` files
+  in a `tests/` folder inside it
+- `packages/<package>/src/index.ts`: the package's public surface
+- The dev tooling is in the root `package.json`. Run every recipe from the repository root: it covers
+  every package.
+
+## Adding a package
+
+1. Create `packages/<name>/` with a `src/index.ts` and copies of the first package's `package.json` and
+   `tsconfig.json`. Name it `@{{ project_slug }}/<name>`.
+2. To use a sibling, add `"dependencies": { "@{{ project_slug }}/<sibling>": "workspace:*" }` to its
+   `package.json` and import it by that name. Add third-party packages with `pnpm --filter <package> add`.
+3. Run `pnpm install` and commit `pnpm-lock.yaml`.
 {%- elif language == 'typescript' -%}
 - `src/<feature>/`: one directory per feature, with its `*.test.ts` files
   in a `tests/` folder inside it
