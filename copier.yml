@@ -177,7 +177,7 @@ ci:
   type: bool
   help: Generate a GitHub Actions CI workflow (lint and test)?
   default: false
-  when: "{{ language in ['python', 'rust', 'typescript', 'java'] and is_standalone }}"
+  when: "{{ owns_repository }}"
 
 package_name:
   type: str

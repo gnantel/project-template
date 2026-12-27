@@ -36,7 +36,8 @@ uvx copier copy --trust --data repository_role=root \
 
 The root holds what the repository has only once: Git and lefthook setup, the Claude Code setup, the tools of
 every folder's language, and `just` recipes that run across the folders. It has no sources or lint rules of its
-own, and no CI. Then generate each folder as below. The root's README says how to add a folder later.
+own, and its CI is [optional](#optional-ci). Then generate each folder as below. The root's README says how to add
+a folder later.
 
 A language alone does not say what a folder needs from the Claude Code setup, so the root also asks which folders
 are services (`service_folders`, such as `[backend]`) and, with a Java folder, whether one uses Spring Boot
@@ -53,8 +54,9 @@ uvx copier copy --trust --data repository_role=folder gh:gnantel/project-templat
 
 The template then leaves out what that repository has only once: `lefthook.yml`, `.claude/`, `.mise.toml` and
 the CI workflow, and it creates no repository, commit or hooks. The sections below on Git hooks, Claude Code
-setup, CI and GitHub describe standalone projects (a shared root has the same Claude Code setup). Run the `just` recipes from the folder, and update it there
-with `uvx copier update --trust`.
+setup, CI and GitHub describe standalone projects (a shared root has the same Claude Code setup, and CI of its
+own). Run the `just` recipes from the folder, and update it there with
+`uvx copier update --trust`.
 
 The folder gets its tools from a `.mise.toml` at the repository root, which a shared root generates. In a
 repository without one, you write it, listing the tools of every folder's language. TypeScript installs its packages after the copy and on each update, so it needs that
@@ -122,13 +124,17 @@ services only), then `<prefix>-parent`, then the modules. Without Spring Boot, n
 
 ## Optional CI
 
-For Python, Rust, TypeScript and Java projects, the `ci` question (default `false`) adds
-`.github/workflows/ci.yml`. For Python, Rust and TypeScript, a `lint` job runs `just lint`
+For standalone projects and shared roots, the `ci` question (default `false`) adds
+`.github/workflows/ci.yml`. For a standalone Python, Rust or TypeScript project, a `lint` job runs `just lint`
 first and the `test` job, which needs it, runs `just test`, so a lint failure costs no test
 minutes.
 
-Java has a single `check` job that runs `just check`, to download from Maven Central as
+A standalone Java project has a single `check` job that runs `just check`, to download from Maven Central as
 little as possible. A repository that requires status checks must require `check`.
+
+For a shared root, the workflow has one job per folder, named after the folder, that runs the folder's
+`just check`, so a failure shows which folder it is in. A repository that requires status checks must require
+every folder's job, so add the job's name there when you add a folder.
 
 ## Publish it on GitHub
 
