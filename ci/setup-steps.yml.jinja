@@ -1,0 +1,64 @@
+{# The setup steps of one CI job, shared by the standalone workflows and the root's.
+   The including template sets language, runs_lint and runs_tests (which recipes the job runs) and folder
+   (the job's folder in a shared root, '' in a standalone project).
+   The output starts with a newline and ends without one: include it right after "steps:". #}
+      - uses: actions/checkout@v7
+      - uses: extractions/setup-just@v4
+{%- if runs_lint or language == 'python' %}
+      - uses: jdx/mise-action@v5
+        with:
+          install_args: {% if runs_lint %}ast-grep{% endif %}{% if language == 'python' %}{{ ' ' if runs_lint }}python{% endif %}
+{%- endif %}
+{%- if language == 'python' %}
+      - uses: astral-sh/setup-uv@v10.3.3
+        with:
+          enable-cache: true
+{%- if folder %}
+          working-directory: {{ folder }}
+          cache-suffix: {{ folder }}
+{%- endif %}
+{%- elif language == 'typescript' %}
+      - uses: pnpm/action-setup@v6
+{%- if folder %}
+        with:
+          package_json_file: {{ folder }}/package.json
+      # Folders with identical lockfiles share this cache, whose contents are then the same.
+{%- endif %}
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: {{ folder ~ '/' if folder }}package.json
+          cache: pnpm
+{%- if folder %}
+          cache-dependency-path: {{ folder }}/pnpm-lock.yaml
+{%- endif %}
+      - run: pnpm install --frozen-lockfile
+{%- elif language == 'rust' %}
+      - uses: Swatinem/rust-cache@v2
+{%- if folder %}
+        with:
+          workspaces: {{ folder }}
+{%- endif %}
+{%- if runs_tests %}
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: nextest
+{%- endif %}
+{%- elif language == 'java' %}
+      - uses: actions/setup-java@v6.3.0
+        with:
+          distribution: temurin
+          java-version: "21"
+{%- if folder %}
+      # The dot, which folder names cannot contain, keeps the fallback key from matching another folder's.
+{%- endif %}
+      - uses: actions/cache@v6
+        with:
+          path: ~/.m2/repository
+{%- if folder %}
+          key: maven-{% raw %}${{ runner.os }}{% endraw %}-{{ folder }}.{% raw %}${{{% endraw %} hashFiles('{{ folder }}/**/pom.xml') }}
+          restore-keys: maven-{% raw %}${{ runner.os }}{% endraw %}-{{ folder }}.
+{%- else %}
+          key: maven-{% raw %}${{ runner.os }}-${{ hashFiles('**/pom.xml') }}{% endraw %}
+          restore-keys: maven-{% raw %}${{ runner.os }}{% endraw %}-
+{%- endif %}
+{%- endif -%}

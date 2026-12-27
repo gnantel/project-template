@@ -1,0 +1,14 @@
+{#- The start of every CI workflow, standalone or a shared root's, up to its jobs. -#}
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-{% raw %}${{ github.ref }}{% endraw %}
+  cancel-in-progress: true

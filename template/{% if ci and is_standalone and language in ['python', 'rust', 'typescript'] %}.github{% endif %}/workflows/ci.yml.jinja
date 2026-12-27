@@ -1,0 +1,17 @@
+# Lint, format and test on GitHub Actions, using the same just recipes as local development.
+{% include 'ci/header.yml.jinja' %}
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+{%- set runs_lint, runs_tests, folder = true, false, '' %}
+    steps:{% include 'ci/setup-steps.yml.jinja' %}
+      - run: just lint
+
+  test:
+    needs: lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+{%- set runs_lint, runs_tests, folder = false, true, '' %}
+    steps:{% include 'ci/setup-steps.yml.jinja' %}
+      - run: just test
