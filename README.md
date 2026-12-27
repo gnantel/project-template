@@ -88,9 +88,9 @@ The project's `.mise.toml` provides `just`, lefthook and the language's tools, s
 
 ## Claude Code setup
 
-Generated projects include `.claude/settings.json`: a permission allowlist for the project's tooling and read-only git, a hook that formats each file Claude edits (`just fmt-files`) and a hook that runs `just lint` before Claude finishes a turn, both through `mise exec --` like the git hooks, in the checkout (main or worktree) being worked in. Every project enables `coding-standards@personal`. Services also enable `operational-readiness@personal` and get a `.claude/operational.md` stub; Spring Boot projects enable `spring-boot@personal`. The hooks need `jq`. A `CLAUDE.md` skeleton lists the commands and layout. The settings declare the `personal` marketplace these plugins come from (GitHub `gnantel/agent-plugins`), and Claude Code registers it once you trust the project folder. Enabling a plugin doesn't install it: if it isn't on your machine yet, run `claude plugin install <name>@personal --scope project` from the project.
+Generated projects include `.claude/settings.json`: a permission allowlist for the project's tooling and read-only git, a hook that formats each file Claude edits (`just fmt-files`) and a hook that runs `just lint` before Claude finishes a turn, both through `mise exec --` like the git hooks, in the checkout (main or worktree) being worked in. Every project enables `coding-standards@personal`. Services also enable `operational-readiness@personal` and get a `.claude/operational.md` stub; Spring Boot projects enable `spring-boot@personal`. The hooks need `jq`. An `AGENTS.md` skeleton lists the commands and layout, and a minimal `CLAUDE.md` shim imports it and notes the hooks. The settings declare the `personal` marketplace these plugins come from (GitHub `gnantel/agent-plugins`), and Claude Code registers it once you trust the project folder. Enabling a plugin doesn't install it: if it isn't on your machine yet, run `claude plugin install <name>@personal --scope project` from the project.
 
-A shared root has one such setup for all its folders: the permissions and plugins of every folder's language and answers, a single `operational.md` with a section per service, and a `CLAUDE.md` that lists the folders and points to each one's own.
+A shared root has one such setup for all its folders: the permissions and plugins of every folder's language and answers, a single `operational.md` with a section per service, and an `AGENTS.md` (imported by `CLAUDE.md`) that lists the folders and points to each one's own.
 
 ## TypeScript workspace layout
 
@@ -99,7 +99,7 @@ With `typescript_layout=workspace`, the project is a pnpm workspace. The root ho
 sources and test are in a first package, `packages/core` for a library and `packages/app` for an application or
 service. The `just` recipes run from the root and cover every package.
 
-To add a package, follow the steps in the project's `CLAUDE.md`.
+To add a package, follow the steps in the project's `AGENTS.md`.
 
 ## Java parent POM
 

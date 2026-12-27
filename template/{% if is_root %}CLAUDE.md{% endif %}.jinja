@@ -1,29 +1,4 @@
-# {{ project_name }}
-
-{{ project_description }}
-
-## Commands
-
-- Format: `just fmt`
-- Lint: `just lint`
-- Test: `just test`
-- Lint and test: `just check`
-
-They run in every folder from here, or in one folder when run from it, and work only once every listed folder
-exists (`README.md` says how to generate one).
+@AGENTS.md
 
 Claude formats each edited file with `just fmt-files` and runs `just lint` before finishing a turn (see
 `.claude/settings.json`). Both hooks run through `mise exec --`.
-
-## Folders
-
-Each folder is a project of its own. Read its `CLAUDE.md` for its conventions before working in it.
-{% for folder, language in folders | dictsort %}
-- `{{ folder }}/` ({{ language }}): `{{ folder }}/CLAUDE.md`
-{%- endfor %}
-{%- if has_service %}
-
-## Operations
-
-Metrics, logging and resilience conventions are in `.claude/operational.md`.
-{%- endif %}

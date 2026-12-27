@@ -11,10 +11,10 @@ runs it on Log4j2.
 {%- endif %}
 {%- if language == 'typescript' and typescript_layout == 'workspace' %}
 
-It is a pnpm workspace: each directory under `packages/` is a package. See `CLAUDE.md` for how to add one.
+It is a pnpm workspace: each directory under `packages/` is a package. See `AGENTS.md` for how to add one.
 {%- endif %}
 {%- if language == 'java' and java_layout == 'multi-module' %}
 
 The Maven build is multi-module: the parent POM is `{{ java_parent_directory }}/pom.xml` and each module is a
-directory beside it. See `CLAUDE.md` for how to add one.
+directory beside it. See `AGENTS.md` for how to add one.
 {%- endif %}
