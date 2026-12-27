@@ -9,7 +9,7 @@ uvx copier copy --trust gh:gnantel/project-template my-project
 ```
 
 The `--trust` flag is needed because the template runs a task (the initial git commit). Copier asks for the project name, description, language (`python`, `typescript`,
-`rust`, `java`), project kind (`library`, `application`, `service`), for TypeScript, the layout (`single`
+`rust`, `java`), project kind (`library`, `application`, `service`), the repository role, for TypeScript, the layout (`single`
 or `workspace`) and, for Java, whether to use Spring Boot, the layout (`single` or `multi-module`) and the
 Maven group id. To skip the questions, pass answers with `--data`:
 
@@ -22,6 +22,25 @@ uvx copier copy --trust --defaults \
 
 The new directory is a git repository on `main` with one initial commit. Its
 `.copier-answers.yml` records your answers; keep it committed.
+
+## Generate into a folder of a larger repository
+
+With `repository_role=folder` (the default is `standalone`), the project is one folder of a repository that
+already has its own Git setup:
+
+```sh
+uvx copier copy --trust --data repository_role=folder gh:gnantel/project-template <repository>/<folder>
+```
+
+The template then leaves out what that repository has only once: `lefthook.yml`, `.claude/`, `.mise.toml` and
+the CI workflow, and it creates no repository, commit or hooks. The sections below on Git hooks, Claude Code
+setup, CI and GitHub describe standalone projects. Run the `just` recipes from the folder, and update it there
+with `uvx copier update --trust`.
+
+The folder gets its tools from a `.mise.toml` at the repository root, which you write and which lists the tools
+of every folder's language. TypeScript installs its packages after the copy and on each update, so it needs that
+file to exist and to be trusted (`mise trust` at the root). Otherwise it stops with an error instead of skipping
+the install: the template never trusts a file it did not generate.
 
 ## Day-to-day commands
 

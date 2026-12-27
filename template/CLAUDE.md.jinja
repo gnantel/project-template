@@ -1,3 +1,4 @@
+{% set run_directory = 'repository root' if is_standalone else "project's folder" -%}
 # {{ project_name }}
 
 {{ project_description }}
@@ -36,10 +37,11 @@
 - Run: `just dev`
 {%- elif project_kind != 'library' %}
 - Run: TODO
-{%- endif %}
+{%- endif %}{%- if is_standalone %}
 
 Claude formats each edited file with `just fmt-files` and runs `just lint` before finishing a turn (see
 `.claude/settings.json`). Both hooks run through `mise exec --`.
+{%- endif %}
 
 {% if language == 'java' -%}
 {%- if java_parent_pom == 'toolkit-app-parent' %}
@@ -125,7 +127,7 @@ and tests together and exposes a small surface.
 - `packages/<package>/src/<feature>/`: one directory per feature, with its `*.test.ts` files
   in a `tests/` folder inside it
 - `packages/<package>/src/index.ts`: the package's public surface
-- The dev tooling is in the root `package.json`. Run every recipe from the repository root: it covers
+- The dev tooling is in the root `package.json`. Run every recipe from the {{ run_directory }}: it covers
   every package.
 
 ## Adding a package
@@ -152,7 +154,7 @@ and tests together and exposes a small surface.
   should run needs the same property and the `spring-boot-maven-plugin`.{% endif %}
   Put `<concept>.defaults.yaml` files beside the code: the parent packages them in every module.
 {%- endif %}
-- Run every recipe from the repository root. Maven finds `.mvn/` there, so the shared
+- Run every recipe from the {{ run_directory }}. Maven finds `.mvn/` there, so the shared
   `checkstyle.xml` and `java-format/` resolve for every module.
 {%- elif language == 'java' -%}
 - `src/main/java/{{ java_package_path }}/<feature>/`: one package per feature
@@ -166,7 +168,7 @@ and tests together and exposes a small surface.
   The feature's `@Configuration` loads the defaults with `@YamlPropertySource`;
   `application.yaml` and environment variables override them.
 {%- endif %}
-{%- if project_kind == 'service' %}
+{%- if project_kind == 'service' and is_standalone %}
 
 ## Operations
 
