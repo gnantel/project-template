@@ -78,11 +78,17 @@ used_languages:
   when: false
   default: "{{ folders.values() | list if is_root else [language] }}"
 
+has_service:
+  type: bool
+  help: The project, or a folder of the root, is a service
+  when: false
+  default: "{{ project_kind == 'service' or service_folders | length > 0 }}"
+
 spring_boot:
   type: bool
-  help: Use Spring Boot?
+  help: "{{ 'Does a folder use Spring Boot?' if is_root else 'Use Spring Boot?' }}"
   default: false
-  when: "{{ language == 'java' }}"
+  when: "{{ 'java' in used_languages }}"
 
 java_layout:
   type: str

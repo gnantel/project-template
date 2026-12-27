@@ -3,12 +3,13 @@
     "allow": [
       "Bash(just:*)",
       "Bash(mise exec -- just:*)",
-{%- if language == 'python' %}
+{%- if 'python' in used_languages %}
       "Bash(uv sync:*)",
       "Bash(uv run ruff:*)",
       "Bash(uv run pyright:*)",
       "Bash(uv run pytest:*)",
-{%- elif language == 'rust' %}
+{%- endif %}
+{%- if 'rust' in used_languages %}
       "Bash(cargo build:*)",
       "Bash(cargo check:*)",
       "Bash(cargo clippy:*)",
@@ -16,15 +17,18 @@
       "Bash(cargo nextest:*)",
       "Bash(cargo test:*)",
       "Bash(rustfmt:*)",
-{%- elif language == 'typescript' %}
+{%- endif %}
+{%- if 'typescript' in used_languages %}
       "Bash(pnpm install:*)",
       "Bash(pnpm exec biome:*)",
       "Bash(pnpm exec tsc:*)",
-{%- if typescript_layout == 'workspace' %}
+{#- A root does not know its folders' layouts, so it allows both. #}
+{%- if is_root or typescript_layout == 'workspace' %}
       "Bash(pnpm -r exec tsc:*)",
 {%- endif %}
       "Bash(pnpm exec vitest:*)",
-{%- elif language == 'java' %}
+{%- endif %}
+{%- if 'java' in used_languages %}
       "Bash(mvn:*)",
       "Bash(java-format/format-java.sh:*)",
 {%- endif %}
@@ -69,7 +73,7 @@
   },
 {%- set plugins = ['coding-standards@personal'] %}
 {%- if spring_boot %}{% set _ = plugins.append('spring-boot@personal') %}{% endif %}
-{%- if project_kind == 'service' %}{% set _ = plugins.append('operational-readiness@personal') %}{% endif %}
+{%- if has_service %}{% set _ = plugins.append('operational-readiness@personal') %}{% endif %}
   "enabledPlugins": {
 {%- for plugin in plugins %}
     "{{ plugin }}": true{{ "," if not loop.last }}
