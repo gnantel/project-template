@@ -1,0 +1,26 @@
+{#- The tools the repository needs, for every language used in it. -#}
+{%- set uses_python = 'python' in used_languages -%}
+[tools]
+ast-grep = "0.51"
+just = "1"
+lefthook = "2"
+{%- if uses_python %}
+python = "3.12"
+uv = "0.13"
+{%- endif %}
+{%- if 'typescript' in used_languages %}
+node = "24"
+pnpm = "12"
+{%- endif %}
+{%- if 'rust' in used_languages %}
+rust = { version = "1.99", components = "rustfmt,clippy" }
+{%- endif %}
+{%- if 'java' in used_languages %}
+java = "temurin-21"
+maven = "3.9"
+{%- endif %}
+{%- if uses_python %}
+
+[env]
+UV_PYTHON_PREFERENCE = "system"
+{%- endif %}

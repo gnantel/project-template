@@ -1,0 +1,27 @@
+# Runs every folder's own recipes: fmt, lint, test, check, and fmt-files, which formats each given file
+# with the recipe of the folder it is in and ignores files outside every folder (used by the git hooks).
+{% for folder, _ in folders | dictsort %}
+mod {{ folder }}
+{%- endfor %}
+{%- for recipe in root_recipes %}
+
+{{ recipe }}:{% for folder, _ in folders | dictsort %} {{ folder }}::{{ recipe }}{% endfor %}
+{%- endfor %}
+
+[positional-arguments]
+@fmt-files *files:
+{%- for folder, _ in folders | dictsort %}
+    just _fmt-folder-files {{ folder }} "$@"
+{%- endfor %}
+
+# A folder's recipes run inside it, so the paths they get must be absolute.
+[positional-arguments]
+@_fmt-folder-files folder *files:
+    folder=$1; shift; given_count=$#; \
+    folder_path=$(realpath "$folder"); \
+    for file in "$@"; do \
+      path=$(realpath "$file"); \
+      case "$path" in "$folder_path"/*) set -- "$@" "$path" ;; esac; \
+    done; \
+    shift "$given_count"; \
+    [ "$#" -eq 0 ] || just "$folder::fmt-files" "$@"

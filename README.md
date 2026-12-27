@@ -8,8 +8,8 @@ A copier template that gives every new project the same workflow, whatever the l
 uvx copier copy --trust gh:gnantel/project-template my-project
 ```
 
-The `--trust` flag is needed because the template runs a task (the initial git commit). Copier asks for the project name, description, language (`python`, `typescript`,
-`rust`, `java`), project kind (`library`, `application`, `service`), the repository role, for TypeScript, the layout (`single`
+The `--trust` flag is needed because the template runs a task (the initial git commit). Copier asks for the project name, description, repository role, language (`python`, `typescript`,
+`rust`, `java`), project kind (`library`, `application`, `service`), for TypeScript, the layout (`single`
 or `workspace`) and, for Java, whether to use Spring Boot, the layout (`single` or `multi-module`) and the
 Maven group id. To skip the questions, pass answers with `--data`:
 
@@ -23,10 +23,25 @@ uvx copier copy --trust --defaults \
 The new directory is a git repository on `main` with one initial commit. Its
 `.copier-answers.yml` records your answers; keep it committed.
 
+## Several languages in one repository
+
+Such a repository has one project per folder under a shared root. Generate the root first, naming each folder and
+its language:
+
+```sh
+uvx copier copy --trust --data repository_role=root \
+  --data folders='{backend: typescript, ingest: python}' \
+  gh:gnantel/project-template <repository>
+```
+
+The root holds what the repository has only once: Git and lefthook setup, the tools of every folder's language,
+and `just` recipes that run across the folders. It has no sources or lint rules of its own, and no Claude Code
+setup or CI. Then generate each folder as below. The root's README says how to add a folder later.
+
 ## Generate into a folder of a larger repository
 
 With `repository_role=folder` (the default is `standalone`), the project is one folder of a repository that
-already has its own Git setup:
+already has its own Git setup, such as a shared root:
 
 ```sh
 uvx copier copy --trust --data repository_role=folder gh:gnantel/project-template <repository>/<folder>
@@ -37,8 +52,8 @@ the CI workflow, and it creates no repository, commit or hooks. The sections bel
 setup, CI and GitHub describe standalone projects. Run the `just` recipes from the folder, and update it there
 with `uvx copier update --trust`.
 
-The folder gets its tools from a `.mise.toml` at the repository root, which you write and which lists the tools
-of every folder's language. TypeScript installs its packages after the copy and on each update, so it needs that
+The folder gets its tools from a `.mise.toml` at the repository root, which a shared root generates. In a
+repository without one, you write it, listing the tools of every folder's language. TypeScript installs its packages after the copy and on each update, so it needs that
 file to exist and to be trusted (`mise trust` at the root). Otherwise it stops with an error instead of skipping
 the install: the template never trusts a file it did not generate.
 
