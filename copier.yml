@@ -1,15 +1,34 @@
 # Questions, computed values and post-copy tasks for generating a project from this template.
 _subdirectory: template
-_min_copier_version: "9.0.0"
+_min_copier_version: "9.6.0"
 
 _tasks:
   # TypeScript installs its packages before the shared initial commit so that
   # pnpm-lock.yaml is in that commit. lefthook install comes after the commit
   # because it needs the .git directory the shared task creates.
   - command: "mise trust && mise install && mise exec -- pnpm install"
-    when: "{{ language == 'typescript' }}"
+    when: "{{ language == 'typescript' and is_standalone }}"
+  # A folder uses the repository's root .mise.toml, which this template did not
+  # generate, so it must be trusted already: `mise install` would trust it silently.
+  # copier update also runs tasks in temporary repositories that have no commits.
+  - command: |
+      {% if _copier_operation == 'update' %}git rev-parse --verify -q HEAD >/dev/null || exit 0{% endif %}
+      root=$(git rev-parse --show-toplevel) || exit 1
+      [ -f "$root/.mise.toml" ] || {
+        echo "No .mise.toml at the repository root $root: write it and run 'mise trust' there." >&2
+        exit 1
+      }
+      trust_states=$(mise trust --show) || exit 1
+      if echo "$trust_states" | grep ': untrusted' >&2; then
+        echo "Review the configuration above and run 'mise trust' there." >&2
+        exit 1
+      fi
+      mise install && mise exec -- pnpm install
+    when: "{{ language == 'typescript' and repository_role == 'folder' }}"
   - command: "[ -e .git ] || (git init -b main && git add -A && git commit -m 'Initial commit from project-template')"
+    when: "{{ is_standalone }}"
   - command: "mise trust && mise install && mise exec -- lefthook install"
+    when: "{{ is_standalone }}"
 
 project_name:
   type: str
@@ -35,6 +54,20 @@ project_kind:
     - library
     - application
     - service
+
+repository_role:
+  type: str
+  help: A repository of its own, or one folder of a larger repository
+  choices:
+    - standalone
+    - folder
+  default: standalone
+
+is_standalone:
+  type: bool
+  help: repository_role is standalone. File names need it, as Jinja cannot compile templates under quoted names
+  when: false
+  default: "{{ repository_role == 'standalone' }}"
 
 spring_boot:
   type: bool
@@ -129,7 +162,7 @@ ci:
   type: bool
   help: Generate a GitHub Actions CI workflow (lint and test)?
   default: false
-  when: "{{ language in ['python', 'rust', 'typescript', 'java'] }}"
+  when: "{{ language in ['python', 'rust', 'typescript', 'java'] and is_standalone }}"
 
 package_name:
   type: str
