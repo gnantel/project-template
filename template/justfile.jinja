@@ -56,7 +56,7 @@ fmt:
 lint:
     ast-grep scan
     pnpm exec biome check
-    pnpm exec tsc --noEmit
+    pnpm {% if typescript_layout == 'workspace' %}-r {% endif %}exec tsc --noEmit
 
 test:
     pnpm exec vitest run

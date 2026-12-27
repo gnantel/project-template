@@ -20,6 +20,9 @@
       "Bash(pnpm install:*)",
       "Bash(pnpm exec biome:*)",
       "Bash(pnpm exec tsc:*)",
+{%- if typescript_layout == 'workspace' %}
+      "Bash(pnpm -r exec tsc:*)",
+{%- endif %}
       "Bash(pnpm exec vitest:*)",
 {%- elif language == 'java' %}
       "Bash(mvn:*)",

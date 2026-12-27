@@ -9,8 +9,9 @@ uvx copier copy --trust gh:gnantel/project-template my-project
 ```
 
 The `--trust` flag is needed because the template runs a task (the initial git commit). Copier asks for the project name, description, language (`python`, `typescript`,
-`rust`, `java`), project kind (`library`, `application`, `service`) and, for Java,
-whether to use Spring Boot, the layout (`single` or `multi-module`) and the Maven group id. To skip the questions, pass answers with `--data`:
+`rust`, `java`), project kind (`library`, `application`, `service`), for TypeScript, the layout (`single`
+or `workspace`) and, for Java, whether to use Spring Boot, the layout (`single` or `multi-module`) and the
+Maven group id. To skip the questions, pass answers with `--data`:
 
 ```sh
 uvx copier copy --trust --defaults \
@@ -48,6 +49,15 @@ The project's `.mise.toml` provides `just`, lefthook and the language's tools, s
 ## Claude Code setup
 
 Generated projects include `.claude/settings.json`: a permission allowlist for the project's tooling and read-only git, a hook that formats each file Claude edits (`just fmt-files`) and a hook that runs `just lint` before Claude finishes a turn, both through `mise exec --` like the git hooks, in the checkout (main or worktree) being worked in. Every project enables `coding-standards@personal`. Services also enable `operational-readiness@personal` and get a `.claude/operational.md` stub; Spring Boot projects enable `spring-boot@personal`. The hooks need `jq`. A `CLAUDE.md` skeleton lists the commands and layout. The settings declare the `personal` marketplace these plugins come from (GitHub `gnantel/claude-plugins`), and Claude Code registers it once you trust the project folder. Enabling a plugin doesn't install it: if it isn't on your machine yet, run `claude plugin install <name>@personal --scope project` from the project.
+
+## TypeScript workspace layout
+
+With `typescript_layout=workspace`, the project is a pnpm workspace. The root holds the dev tooling
+(`package.json`), the shared compiler options (`tsconfig.base.json`) and the lint configuration, and the sample
+sources and test are in a first package, `packages/core` for a library and `packages/app` for an application or
+service. The `just` recipes run from the root and cover every package.
+
+To add a package, follow the steps in the project's `CLAUDE.md`.
 
 ## Java parent POM
 

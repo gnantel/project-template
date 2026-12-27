@@ -1,5 +1,5 @@
 {
-  "name": "{{ project_name | lower | regex_replace('[^a-z0-9]+', '-') | trim('-') or 'project' }}",
+  "name": "{{ project_slug }}",
   "version": "0.1.0",
   "private": true,
   "type": "module",
